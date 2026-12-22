@@ -2,7 +2,8 @@
 * {
   box-sizing: border-box;
 }
-/* Theme variables, default page font and colour palette */
+
+/* Shared colours and fonts keep the search, tables and booking pages consistent. */
 /* Edit the -- variables for common colours. Remaining hex values are local accents. */
 :root {
   font-family:
@@ -24,6 +25,7 @@
   --white: #fff;
   --accent: #5fc9bd;
 }
+
 /* Remove browser default margins, keep a minimum usable phone width. */
 body {
   margin: 0;
@@ -37,6 +39,7 @@ select {
 button {
   cursor: pointer;
 }
+
 /* Keyboard users need a visible focus indicator. */
 button:focus-visible,
 input:focus-visible,
@@ -44,6 +47,8 @@ select:focus-visible {
   outline: 3px solid #4dabc8;
   outline-offset: 3px;
 }
+
+/* Make unavailable actions look different from clickable buttons. */
 button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
@@ -65,6 +70,7 @@ small {
 a {
   color: inherit;
 }
+
 /* Page shell and navigation */
 /* Center the application and limit width on ultrawide displays. */
 .site {
@@ -74,12 +80,15 @@ a {
   min-height: 100vh;
   box-shadow: 0 0 60px #2940510a;
 }
+
+/* Keep the navigation wrapper separate from the centered row of controls. */
 .nav-wrap {
   background: #fff;
   border-bottom: 1px solid #edf1f3;
   position: relative;
   z-index: 5;
 }
+
 /* Flexbox aligns branding, menu and right-side controls in one row. */
 .nav {
   height: 78px;
@@ -101,6 +110,8 @@ a {
   white-space: nowrap;
   padding: 0;
 }
+
+/* Give the plane icon a distinct background beside the wordmark. */
 .brand-mark {
   height: 39px;
   width: 39px;
@@ -118,6 +129,8 @@ a {
 .brand-dot {
   color: #369c9c;
 }
+
+/* Arrange page links together so the active underline follows its button. */
 nav {
   display: flex;
   align-items: center;
@@ -137,6 +150,7 @@ nav button:hover,
 nav button.active {
   color: #1e536d;
 }
+
 /* Pseudo-element draws the underline on the currently selected page. */
 nav button.active::after {
   content: "";
@@ -153,6 +167,8 @@ nav button.active::after {
   gap: 12px;
   align-items: center;
 }
+
+/* Keep the demo label visually separate from the page links. */
 .demo-pill {
   display: flex;
   align-items: center;
@@ -172,6 +188,7 @@ nav button.active::after {
   border-radius: 50%;
   background: #5a9a90;
 }
+
 /* Hidden on desktop; 04-responsive.css reveals it on mobile. */
 .hamburger {
   display: none !important;

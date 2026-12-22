@@ -10,19 +10,15 @@ ReservationType *reserveHead = nullptr;
 ReservationType *reserveTail = nullptr;
 static int nextReservationId = 1;
 
-// ----------------------------------------------------------------------
-// Passenger database: sorted singly linked list. We allocate one reservation
-// node plus two C-style strings. The list is kept sorted
-// by last name, then first name, so printing passengers needs no extra sort.
-// ----------------------------------------------------------------------
-
 // Compare names without treating uppercase and lowercase as different names.
 // Return a negative value if a comes first, zero if equal, positive otherwise.
 int CompareNames(const char *a, const char *b) {
     while (*a && *b) {
         int x = tolower((unsigned char)*a), y = tolower((unsigned char)*b);
-        if (x != y) return x - y;
-        ++a; ++b;
+        if (x != y)
+            return x - y;
+        ++a;
+        ++b;
     }
     return tolower((unsigned char)*a) - tolower((unsigned char)*b);
 }
@@ -34,8 +30,8 @@ static char *CopyString(const char *text) {
     return copy;
 }
 
-ReservationType *MakeReserveNode(const char *firstName, const char *lastName,
-                                int tripType, RouteType route1, RouteType route2) {
+ReservationType *MakeReserveNode(const char *firstName, const char *lastName, int tripType,
+                                 RouteType route1, RouteType route2) {
     // {} clears unused fields (such as return route fields for a one-way trip).
     ReservationType *r = new ReservationType{};
     r->firstName = CopyString(firstName);
@@ -56,13 +52,15 @@ void InsertReservation(ReservationType *r) {
         int byLast = CompareNames((*link)->lastName, r->lastName);
         int byFirst = CompareNames((*link)->firstName, r->firstName);
         // Sort primarily by surname, using first name only to break ties.
-        if (byLast > 0 || (byLast == 0 && byFirst > 0)) break;
+        if (byLast > 0 || (byLast == 0 && byFirst > 0))
+            break;
         link = &(*link)->nextReserve;
     }
     r->nextReserve = *link;
     *link = r;
     // The new node is the tail only if no node follows it.
-    if (!r->nextReserve) reserveTail = r;
+    if (!r->nextReserve)
+        reserveTail = r;
 }
 
 // Increment/decrement each booked leg exactly once per trip direction.
@@ -70,19 +68,22 @@ void ChangeRouteCounts(const RouteType &route, int change) {
     // FlightByNumber returns the shared flight node, not a copy.
     if (route.nHops >= 1) {
         FlightType *a = FlightByNumber(route.FlightNo1);
-        if (a) a->noOfPassengers += change;
+        if (a)
+            a->noOfPassengers += change;
     }
     if (route.nHops == 2) {
         FlightType *b = FlightByNumber(route.FlightNo2);
-        if (b) b->noOfPassengers += change;
+        if (b)
+            b->noOfPassengers += change;
     }
 }
 
-// When replaying a saved booking, preserve its ID and advance the allocator.
+// Advance the next ID past restored references so new bookings cannot reuse them.
 void RestoreReservationId(ReservationType *r, int restoredId) {
     if (restoredId > 0) {
         r->id = restoredId;
-        if (nextReservationId <= restoredId) nextReservationId = restoredId + 1;
+        if (nextReservationId <= restoredId)
+            nextReservationId = restoredId + 1;
     }
 }
 
@@ -91,14 +92,16 @@ void RemoveReservation(ReservationType **link) {
     ReservationType *r = *link;
     // Bypass the removed node while retaining its address for cleanup below.
     *link = r->nextReserve;
-    // If the old tail was removed, locate the new last node (or nullptr if empty).
+    // A singly linked list has no back pointer, so finding a new tail requires a scan.
     if (reserveTail == r) {
         reserveTail = reserveHead;
         while (reserveTail && reserveTail->nextReserve)
             reserveTail = reserveTail->nextReserve;
     }
+    // Undo the passenger count for each booked leg before freeing the route details.
     ChangeRouteCounts(r->route1, -1);
-    if (r->tripType == ROUNDTRIP) ChangeRouteCounts(r->route2, -1);
+    if (r->tripType == ROUNDTRIP)
+        ChangeRouteCounts(r->route2, -1);
     // new[] pairs with delete[]; new for a single node pairs with delete.
     delete[] r->firstName;
     delete[] r->lastName;
@@ -107,7 +110,8 @@ void RemoveReservation(ReservationType **link) {
 
 // Free the passenger list before freeing flights (counts refer to flight nodes).
 void FreeReservations() {
-    while (reserveHead) RemoveReservation(&reserveHead);
+    while (reserveHead)
+        RemoveReservation(&reserveHead);
     reserveTail = nullptr;
     nextReservationId = 1;
 }

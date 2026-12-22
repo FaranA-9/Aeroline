@@ -3,7 +3,7 @@ import * as api from "../airline_api.js";
 import { I } from "./Icon.jsx";
 import { cityLabel, elapsed } from "../display_helpers.js";
 
-// A visually styled native select. The parent stores the selected city.
+// The parent owns the city value so a swap updates both fields together.
 export function CitySelect({ label, value, onChange }) {
   return (
     <label className="city-field">
@@ -32,6 +32,7 @@ export function CitySelect({ label, value, onChange }) {
 // Flight result card: departure/arrival, connection timeline and (when
 // applicable) a booking button. The route has already been found in C++.
 export function RouteCard({ legs, book, onBook, shortest }) {
+  // The outer endpoints summarize the trip even when it has several flights.
   const first = legs[0],
     last = legs.at(-1);
   return (
@@ -46,6 +47,7 @@ export function RouteCard({ legs, book, onBook, shortest }) {
             <small>{legs.map((l) => "AL " + l.no).join(" · ")}</small>
           </div>
         </div>
+        {/* The badge distinguishes shortest paths from ordinary route results. */}
         <span className={"tag " + (shortest ? "best" : "")}>
           {shortest
             ? "Shortest journey"
@@ -68,6 +70,7 @@ export function RouteCard({ legs, book, onBook, shortest }) {
           </span>
           <div className="line">
             <span></span>
+            {/* Each leg after the first starts at a connecting city. */}
             {legs.slice(1).map((l, i) => (
               <span key={i} className="stop-dot" title={l.from}></span>
             ))}
@@ -101,6 +104,7 @@ export function RouteCard({ legs, book, onBook, shortest }) {
                   {api.time(l.dep)} – {api.time(l.arr)}
                 </b>
               </div>
+              {/* Layover time runs from this arrival to the next departure. */}
               {i < legs.length - 1 && (
                 <small>
                   {api.duration(legs[i + 1].dep - l.arr)} layover in {l.to}
@@ -110,7 +114,7 @@ export function RouteCard({ legs, book, onBook, shortest }) {
           ))}
         </div>
       )}
-      {/* Convert ordered flight legs to the city sequence. */}
+      {/* Start with the origin and append each destination in travel order. */}
       {shortest && (
         <div className="path-list">
           {[first.from, ...legs.map((l) => l.to)].map((c, i) => (
@@ -121,7 +125,7 @@ export function RouteCard({ legs, book, onBook, shortest }) {
           ))}
         </div>
       )}
-      {/* Only direct/one-stop route searches may start a reservation. */}
+      {/* Pass every leg to the dialog so a connection stays in one booking. */}
       {book && (
         <div className="route-card-foot">
           <span>Daily timetable</span>
@@ -170,6 +174,7 @@ export function FlightTable({ flights }) {
           ))}
         </tbody>
       </table>
+      {/* Explain an empty schedule while keeping the column headings visible. */}
       {!flights.length && (
         <div className="empty">No flights in this schedule.</div>
       )}

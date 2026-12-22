@@ -1,5 +1,5 @@
 /* Footer and inner-page banners */
-/* Shared footer aligns project label and simulator description. */
+/* Shared footer aligns project label and course information. */
 .footer {
   padding: 24px 33px;
   max-width: 1320px;
@@ -26,6 +26,7 @@
   align-items: center;
   gap: 5px;
 }
+
 /* Compact page banner used on all pages except Explore. */
 .sub-hero {
   border-radius: 23px;
@@ -51,10 +52,12 @@
   font-size: 16px;
   line-height: 1.5;
 }
+
 /* Shared content panels, toolbars and flight tables */
 .content-panel {
   padding: 26px;
 }
+
 /* Align schedule filters, dropdowns and action buttons. */
 .toolbar {
   display: flex;
@@ -63,6 +66,8 @@
   gap: 16px;
   margin-bottom: 24px;
 }
+
+/* Present related options as one control with a visible selection. */
 .segment {
   display: flex;
   gap: 3px;
@@ -94,6 +99,8 @@
   color: #617988;
   font-size: 13px;
 }
+
+/* Give native dropdowns a consistent appearance across pages. */
 select {
   appearance: none;
   background: #fff
@@ -106,6 +113,7 @@ select {
   max-width: 100%;
   cursor: pointer;
 }
+
 /* Allow horizontal scrolling rather than cutting off table columns on a phone. */
 .table-wrap {
   overflow-x: auto;
@@ -119,6 +127,7 @@ table {
   white-space: nowrap;
   text-align: left;
 }
+
 /* Column heading typography and spacing. */
 th {
   background: #eff5f7;
@@ -127,6 +136,8 @@ th {
   font-weight: 650;
   padding: 13px 17px;
 }
+
+/* Separate flight rows so values can be followed across columns. */
 td {
   padding: 15px 17px;
   border-top: 1px solid #e9eff2;
@@ -141,6 +152,7 @@ td small {
   font-size: 12px;
   margin-top: 3px;
 }
+
 /* Reusable no-results and loading state layout. */
 .empty {
   padding: 47px 24px;
@@ -164,6 +176,7 @@ td small {
   font-size: 14px;
   line-height: 1.5;
 }
+
 /* City network and reservation cards */
 /* Responsive card grid for the served cities. */
 .city-grid {
@@ -180,6 +193,8 @@ td small {
   border-radius: 12px;
   gap: 14px;
 }
+
+/* Make airport codes easy to scan across the city grid. */
 .airport-code {
   color: #285c74;
   font-size: 21px;
@@ -206,6 +221,8 @@ td small {
   padding: 8px;
   min-height: 34px;
 }
+
+/* Group the search icon and booking filter into one field. */
 .filter-input {
   display: flex;
   align-items: center;
@@ -225,6 +242,7 @@ td small {
   font-size: 14px;
   color: #244352;
 }
+
 /* Reservations use a separate grid but share the card visual language. */
 .booking-grid {
   display: grid;
@@ -244,6 +262,8 @@ td small {
   color: #607d8b;
   margin: 7px 0;
 }
+
+/* Highlight deletion separately from routine booking actions. */
 .danger {
   color: #a44b52;
   border-color: #ebd8d9;
@@ -252,6 +272,7 @@ td small {
 .danger:hover {
   background: #fff2f2;
 }
+
 /* Booking dialog and form fields */
 /* Fixed full-screen overlay dims the content behind the booking form. */
 .modal-backdrop {
@@ -264,6 +285,7 @@ td small {
   display: grid;
   place-items: center;
 }
+
 /* Dialog sizing, padding and overflow keep the form usable on small displays. */
 .modal {
   background: #fff;
@@ -274,6 +296,8 @@ td small {
   padding: 26px;
   box-shadow: 0 20px 80px #102c3e33;
 }
+
+/* Keep the close button alongside the dialog title. */
 .modal-head {
   display: flex;
   justify-content: space-between;
@@ -281,6 +305,8 @@ td small {
   margin-bottom: 20px;
   gap: 16px;
 }
+
+/* Set the chosen itinerary apart from editable passenger details. */
 .modal-route {
   display: flex;
   flex-direction: column;
@@ -294,6 +320,7 @@ td small {
   font-size: 13px;
   color: #66828e;
 }
+
 /* Passenger names and dates are arranged as paired columns. */
 .form-grid {
   display: grid;
@@ -322,6 +349,8 @@ td small {
 .return-select {
   margin: 0 0 16px;
 }
+
+/* Let the confirmation button span the form width. */
 .full {
   width: 100%;
   margin-top: 20px;
@@ -333,6 +362,7 @@ td small {
   margin-top: 11px;
   line-height: 1.4;
 }
+
 /* Transient success/error notifications */
 /* Fixed notification appears temporarily after a booking or deletion. */
 .toast {

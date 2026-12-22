@@ -1,9 +1,9 @@
 import React from "react";
 
-// SVG uses a 24 × 24 logical coordinate system. Edit paths to change an icon.
+// A fixed 24 by 24 viewBox lets the same drawing scale to any icon size.
 // currentColor inherits the surrounding CSS text colour.
-// Reusable line icons. The icon name selects the matching vector shape.
-// All colours and sizes are controlled by CSS or the size prop.
+// Each entry groups the SVG shapes for one named icon.
+// Extra props pass through to the SVG so callers can apply their own styles.
 export const I = ({ name, size = 20, ...props }) => {
   const paths = {
     plane: (
@@ -105,6 +105,7 @@ export const I = ({ name, size = 20, ...props }) => {
       aria-hidden="true"
       {...props}
     >
+      {/* Use the info symbol if the requested name is missing. */}
       {paths[name] || paths.info}
     </svg>
   );

@@ -23,27 +23,38 @@ static void PrintMenu() {
 int main() {
     // Build the shared city table and flight lists before showing any menu options.
     ReadFlightData();
-    // All ten operations have their own functions, as required in the PDF.
+    // Keep the same database between menu choices so bookings survive each operation.
     while (cin) {
         PrintMenu();
+        // Read one choice at a time. Zero or the end of input closes the menu.
         int choice = AskNumber("Select option: ");
-        if (!cin || choice == 0) break;
+        if (!cin || choice == 0)
+            break;
 
         // The switch connects every menu number to its corresponding project function.
         switch (choice) {
-            case 1: DisplayAllCities(); break;
+            case 1:
+                DisplayAllCities();
+                break;
             case 2: {
-                string c = Ask("City: "); DisplayDepartureList(c.c_str()); break;
+                string c = Ask("City: ");
+                DisplayDepartureList(c.c_str());
+                break;
             }
             case 3: {
-                string c = Ask("City: "); DisplayArrivalList(c.c_str()); break;
+                string c = Ask("City: ");
+                DisplayArrivalList(c.c_str());
+                break;
             }
             case 4: {
-                string c = Ask("Starting city: "); DisplayCitiesFrom(c.c_str()); break;
+                string c = Ask("Starting city: ");
+                DisplayCitiesFrom(c.c_str());
+                break;
             }
             case 5: {
                 string a = Ask("Starting city: "), b = Ask("Destination city: ");
-                DisplayShortestPath(a.c_str(), b.c_str()); break;
+                DisplayShortestPath(a.c_str(), b.c_str());
+                break;
             }
             case 6: {
                 string a = Ask("Starting city: "), b = Ask("Destination city: ");
@@ -52,11 +63,20 @@ int main() {
                 printRoute(status, route);
                 break;
             }
-            case 7: MakeReservation(); break;
-            case 8: PrintSchedule(); break;
-            case 9: DeleteReserve(); break;
-            case 10: PrintPassengers(AskNumber("Flight number: ")); break;
-            default: cout << "Invalid choice. Select 0-10.\n";
+            case 7:
+                MakeReservation();
+                break;
+            case 8:
+                PrintSchedule();
+                break;
+            case 9:
+                DeleteReserve();
+                break;
+            case 10:
+                PrintPassengers(AskNumber("Flight number: "));
+                break;
+            default:
+                cout << "Invalid choice. Select 0-10.\n";
         }
     }
     // Free each allocation once. Reservations first because they use flights.

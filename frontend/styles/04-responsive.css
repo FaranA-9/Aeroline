@@ -5,6 +5,7 @@
     height: 470px;
   }
 }
+
 /* Smaller desktop: reduce navigation spacing and compact the search grid. */
 @media (max-width: 1140px) {
   nav {
@@ -30,6 +31,7 @@
       );
   }
 }
+
 /* Tablet: shrink the hero and simplify result grids. */
 @media (max-width: 925px) {
   .nav {
@@ -67,6 +69,8 @@
     font-size: 56px;
     letter-spacing: -2.8px;
   }
+
+  /* Stack flight cards while leaving room for the shortcut sidebar. */
   .result-grid {
     grid-template-columns: 1fr;
   }
@@ -77,6 +81,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
 /* Phone: hamburger menu, full-width search button, single-column cards. */
 @media (max-width: 720px) {
   .nav {
@@ -91,6 +96,8 @@
   .nav-right {
     gap: 8px;
   }
+
+  /* Hide the phone navigation until React adds the open class. */
   nav {
     position: absolute;
     left: 12px;
@@ -123,6 +130,8 @@
   nav button.active:after {
     display: none;
   }
+
+  /* Reduce side margins to leave room for the search fields. */
   .container {
     padding: 14px 15px 23px;
   }
@@ -167,6 +176,8 @@
     padding: 15px 2px 13px;
     gap: 7px;
   }
+
+  /* Keep the swap control between the two compact city fields. */
   .search-form {
     grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
     gap: 8px;
@@ -191,6 +202,8 @@
   .swap svg {
     width: 19px;
   }
+
+  /* Span every grid column so the search button gets its own row. */
   .search-btn {
     grid-column: 1/-1;
     min-height: 49px;
@@ -218,6 +231,8 @@
     padding: 2px 0;
     font-size: 13px;
   }
+
+  /* Move shortcuts below the flight results on small screens. */
   .results-layout {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -258,6 +273,8 @@
   .content-panel {
     padding: 17px;
   }
+
+  /* Adapt the schedule controls to the narrower panel. */
   .toolbar {
     flex-direction: column;
     align-items: stretch;
@@ -272,6 +289,8 @@
     font-size: 12px;
     padding: 10px;
   }
+
+  /* Stack city and booking cards for easier reading on phones. */
   .city-grid,
   .booking-grid {
     grid-template-columns: 1fr;
@@ -286,7 +305,8 @@
     font-size: 23px;
   }
 }
-/* Very narrow phones: compact margins and hide the timetable pill. */
+
+/* Very narrow phones: compact margins and hide the status label. */
 @media (max-width: 365px) {
   .demo-pill {
     display: none;
@@ -311,6 +331,7 @@
     gap: 9px;
   }
 }
+
 /* Respect the operating system's accessibility preference for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -319,8 +340,9 @@
     scroll-behavior: auto !important;
     transition: none !important;
   }
-}/* Existing final text-size overrides: kept after media rules to preserve appearance. */
+}
 
+/* At equal specificity, these font sizes override earlier rules. */
 
 .field-label {
   font-size: 13px;
@@ -338,6 +360,8 @@
 .route-visual small {
   font-size: 12px;
 }
+
+/* Adjust the final text sizes again for smaller screens. */
 @media (max-width: 720px) {
   .field-label,
   .city-name {

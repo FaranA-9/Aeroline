@@ -1,9 +1,5 @@
-// -----------------------------------------------------------------------------
-// FRONTEND / C++ CONNECTION
-// React sends requests through this one file. All actual flight searching,
-// Dijkstra, DFS, sorted schedules and reservation changes happen in C++.
-// WASI is a small compatibility layer that lets compiled C++ run in a browser.
-// -----------------------------------------------------------------------------
+// Translate React requests into C++ operations and decode the JSON replies.
+// WASI supplies the runtime services the compiled program needs in a browser.
 import { WASI, OpenFile, File, ConsoleStdout } from "@bjorn3/browser_wasi_shim";
 
 let wasm; // The loaded C++ WebAssembly instance.
@@ -43,10 +39,11 @@ const OP = {
   PASSENGERS: 10,
 };
 
-// Writes a JS string into one of the two C++ text buffers.
+// Encode text as UTF-8 before copying it into the selected C++ input buffer.
 // A null byte terminates every C-style string.
 function writeString(which, text) {
   const bytes = encoder.encode(String(text || ""));
+  // Reserve one of the 512 bytes for the terminating zero.
   if (bytes.length >= 512) throw new Error("Input is too long.");
   // WebAssembly shares a linear byte buffer with JS; pointer is an offset into it.
   const pointer = wasm.exports.web_input(which);
@@ -61,13 +58,15 @@ function call(op, first = "", second = "", ...numbers) {
   if (!wasm) throw new Error("Airline backend is not loaded.");
   writeString(1, first);
   writeString(2, second);
-  // All web_call requests have exactly 8 integer parameters after the operation.
-  // The C++ command accepts eight integer slots even when a command uses fewer.
+  // The bridge uses the same argument layout for every operation.
+  // Pad unused numeric slots with zeros to match the C++ signature.
   const args = [...numbers];
   while (args.length < 8) args.push(0);
   // The exported function returns the offset of its JSON string in WASM memory.
   const pointer = wasm.exports.web_call(op, ...args);
+  // Read memory again in case the C++ call grew the WebAssembly buffer.
   const memory = new Uint8Array(wasm.exports.memory.buffer);
+  // Stop at the first zero byte so only this response gets decoded.
   let end = pointer;
   while (memory[end] !== 0 && end < memory.length) end++;
   return JSON.parse(decoder.decode(memory.subarray(pointer, end)));
@@ -91,6 +90,7 @@ export async function initBackend(bytes) {
       ConsoleStdout.lineBuffered((message) => console.error(message)),
     ],
   );
+  // Connect the compiled module to the browser's WASI implementation.
   const { instance } = await WebAssembly.instantiate(bytes, {
     wasi_snapshot_preview1: wasi.wasiImport,
   });
@@ -115,13 +115,17 @@ export async function initBackend(bytes) {
   restoreReservations();
 }
 
-// Presentation helpers only; the algorithmic calculations are C++ functions.
+// Keep unknown city names readable even when no airport code is available.
 export const city = (name) =>
   cities.find((c) => c.name === name) || { name, code: "—" };
+
+// Split minutes since midnight into a zero-padded 24-hour clock time.
 export const time = (minutes) =>
   String(Math.floor(minutes / 60)).padStart(2, "0") +
   ":" +
   String(minutes % 60).padStart(2, "0");
+
+// Omit empty units but give a zero-length interval an explicit label.
 export function duration(minutes) {
   const hours = Math.floor(minutes / 60),
     rest = minutes % 60;
@@ -135,10 +139,14 @@ export function duration(minutes) {
 // All read operations go directly to the shared C++ database.
 export const findRoute = (from, to) => call(OP.ROUTE, from, to);
 export const shortestPath = (from, to) => call(OP.SHORTEST, from, to);
+
+// The bridge uses 1 for arrivals and 0 for departures.
 export const schedule = (name, mode) =>
   call(OP.SCHEDULE, name, "", mode === "arrivals" ? 1 : 0);
 export const reachable = (name) => call(OP.REACHABLE, name);
 export const getReservations = () => call(OP.RESERVATIONS);
+
+// Browser select values are strings, so convert the flight number before calling C++.
 export const getPassengers = (flightNo) =>
   call(OP.PASSENGERS, "", "", Number(flightNo));
 
@@ -163,6 +171,7 @@ function insert(reservation, restoreId = 0) {
     trip === "roundtrip" ? 0 : 1,
     numericDate(date),
     numericDate(returnDate),
+    // Each direction has two flight slots. Zero marks an unused slot.
     legs?.[0]?.no || 0,
     legs?.[1]?.no || 0,
     returnLegs?.[0]?.no || 0,
@@ -171,19 +180,18 @@ function insert(reservation, restoreId = 0) {
   );
 }
 
-// Persistence is not a second database implementation. The browser saves
-// a snapshot of C++ reservation results, then C++ rebuilds its linked list and
-// passenger counts on reload. Reservations remain specific to each browser.
+// Save a browser-local snapshot so C++ can rebuild bookings after a reload.
 function persistReservations() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(getReservations()));
   } catch {
+    // A storage failure leaves the current in-memory bookings available.
     canStore = false;
   }
 }
 
-// Rebuild the linked list from saved JSON instead of relying on raw pointers
-// surviving a page reload (they cannot).
+// Browser storage holds plain records. Reinsert them to rebuild the C++ list.
+// Handle each booking separately so one bad record cannot block the rest.
 function restoreReservations() {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -203,6 +211,7 @@ function restoreReservations() {
   flights = call(OP.FLIGHTS); // Re-read C++ passenger counts.
 }
 
+// Only update the saved snapshot after C++ accepts the booking.
 export function saveReservation(reservation) {
   const created = insert(reservation);
   if (!created)
@@ -215,6 +224,7 @@ export function saveReservation(reservation) {
   return created;
 }
 
+// Remove the record in C++ first, then refresh counts and browser storage.
 export function deleteReservation(id) {
   if (!call(OP.DELETE, "", "", numericId(id)))
     throw new Error("Reservation not found.");

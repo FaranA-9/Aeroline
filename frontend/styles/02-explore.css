@@ -5,6 +5,7 @@
   margin: 0 auto;
   padding: 28px 33px 36px;
 }
+
 /* Hero photo, rounded corners and cropping. Change the URL to swap the photo. */
 .hero {
   height: 430px;
@@ -15,6 +16,7 @@
   background: #285b70 url("/assets/coast.webp") center 50% / cover no-repeat;
   box-shadow: 0 22px 35px #24577414;
 }
+
 /* Gradients darken the left portion to keep the white headline readable. */
 .hero-overlay {
   position: absolute;
@@ -29,6 +31,8 @@
     ),
     linear-gradient(0deg, #123b4b44 0, transparent 25%);
 }
+
+/* Place the headline above the image overlay. */
 .hero-content {
   position: relative;
   padding: 63px 56px;
@@ -49,6 +53,7 @@
   height: 2px;
   background: #91ded2;
 }
+
 /* clamp(minimum, fluid size, maximum) scales the headline with screen width. */
 .hero h1 {
   font-size: clamp(44px, 5vw, 72px);
@@ -78,6 +83,7 @@
   font-size: 12px;
   font-weight: 550;
 }
+
 /* Floating search panel, route tabs and city selectors */
 /* Negative top margin overlaps the search box with the photograph. */
 .search-box {
@@ -90,6 +96,8 @@
   box-shadow: 0 12px 38px #2d576b22;
   z-index: 2;
 }
+
+/* Group both search modes into a single tab row. */
 .search-modes {
   display: flex;
   gap: 25px;
@@ -110,6 +118,8 @@
 .search-modes button.selected {
   color: #1d5e7c;
 }
+
+/* Mark the selected algorithm without changing the form layout. */
 .search-modes button.selected:after {
   content: "";
   position: absolute;
@@ -120,16 +130,18 @@
   background: #257391;
   border-radius: 3px 3px 0 0;
 }
+
 /* Grid columns arrange origin, swap, destination, mode and search button. */
 .search-form {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) 38px minmax(0, 1.3fr) minmax(
-      150px,
-      1fr
-    ) minmax(160px, auto);
+  grid-template-columns:
+    minmax(0, 1.3fr) 38px minmax(0, 1.3fr) minmax(150px, 1fr)
+    minmax(160px, auto);
   gap: 13px;
   align-items: stretch;
 }
+
+/* Each field provides the positioning area for its invisible dropdown. */
 .city-field {
   display: flex;
   flex-direction: column;
@@ -145,6 +157,7 @@
 .city-field:hover {
   border-color: #8cb5c4;
 }
+
 /* Transparent native select remains interactive over the styled field. */
 .city-field select {
   position: absolute;
@@ -154,6 +167,8 @@
   opacity: 0;
   cursor: pointer;
 }
+
+/* Highlight the visible field when its native select receives focus. */
 .city-field:focus-within {
   outline: 2px solid #4c9eb3;
   outline-offset: 2px;
@@ -163,6 +178,8 @@
   font-weight: 600;
   color: #687f8b;
 }
+
+/* Emphasize the airport code above the full city name. */
 .city-value {
   display: flex;
   justify-content: space-between;
@@ -183,6 +200,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Give icon-only controls a larger click target than the SVG itself. */
 .icon-button {
   background: white;
   border: 1px solid #dde7eb;
@@ -202,6 +221,8 @@
   align-self: center;
   justify-self: center;
 }
+
+/* Keep the mode explanation beside its icon. */
 .search-description {
   display: flex;
   align-items: center;
@@ -223,6 +244,7 @@
   color: #708793;
   margin-top: 4px;
 }
+
 /* Reusable button styles and error feedback */
 /* Common sizing/alignment for primary and secondary buttons. */
 .btn {
@@ -243,6 +265,8 @@
 .btn:active {
   transform: translateY(1px);
 }
+
+/* Use the primary colour for the main action in each form. */
 .primary {
   color: white;
   background: #1d5875;
@@ -255,6 +279,8 @@
   padding-left: 16px;
   padding-right: 16px;
 }
+
+/* Use an outline for secondary actions such as opening a booking. */
 .outline {
   border: 1px solid #bfd4dd;
   color: #225a74;
@@ -272,16 +298,21 @@
 .text-btn:hover {
   text-decoration: underline;
 }
+
+/* Place validation feedback near the search controls. */
 .error {
   color: #a72734;
   font-size: 14px;
   margin-top: 13px;
 }
+
 /* Route result section and flight cards */
 .results-section {
   margin: 36px 0 0;
   scroll-margin-top: 16px;
 }
+
+/* Align the route heading with the link to the schedule. */
 .section-head {
   display: flex;
   justify-content: space-between;
@@ -312,6 +343,7 @@ h2 {
   color: var(--muted);
   margin-top: 6px;
 }
+
 /* Main flight results and the smaller example-route sidebar. */
 .results-layout {
   display: grid;
@@ -319,6 +351,7 @@ h2 {
   gap: 22px;
   align-items: start;
 }
+
 /* Grid arranges result cards side by side when there is enough space. */
 .result-grid {
   display: grid;
@@ -334,6 +367,8 @@ h2 {
   border-radius: 17px;
   box-shadow: 0 3px 12px #17455606;
 }
+
+/* Keep itinerary content inside the shared card frame. */
 .route-card {
   padding: 19px;
 }
@@ -368,6 +403,8 @@ h2 {
   display: grid;
   place-items: center;
 }
+
+/* Compact badges indicate route type without crowding flight numbers. */
 .tag {
   font-size: 11px;
   font-weight: 650;
@@ -381,6 +418,7 @@ h2 {
   color: #2d776b;
   background: #e4f3ec;
 }
+
 /* Three columns: departure, timeline, arrival. */
 .route-main {
   display: grid;
@@ -409,6 +447,8 @@ h2 {
   font-size: 12px;
   color: #748794;
 }
+
+/* Align the destination with the far end of the timeline. */
 .last {
   text-align: right;
 }
@@ -427,6 +467,7 @@ h2 {
   gap: 4px;
   white-space: nowrap;
 }
+
 /* Graphic timeline; the stop dots and airplane icon sit along this line. */
 .line {
   position: relative;
@@ -459,6 +500,8 @@ h2 {
   text-align: center;
   line-height: 1.3;
 }
+
+/* Separate the booking action from the flight times above it. */
 .route-card-foot {
   border-top: 1px solid #edf1f3;
   padding-top: 13px;
@@ -490,6 +533,8 @@ h2 {
   font-size: 16px;
   color: #243e4c;
 }
+
+/* Make the whole example route clickable, including the space between cities. */
 .quick-route {
   padding: 13px 0;
   border-top: 1px solid #edf1f3;
@@ -519,6 +564,7 @@ h2 {
   font-size: 12px;
   margin-top: 4px;
 }
+
 /* Connecting itinerary details, shown below the route timeline. */
 .leg-list {
   padding: 13px 0;
@@ -546,6 +592,7 @@ h2 {
   font-size: 12px;
   border-radius: 7px;
 }
+
 /* City chips for the shortest-path sequence. */
 .path-list {
   display: flex;

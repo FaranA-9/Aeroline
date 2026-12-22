@@ -1,54 +1,64 @@
 import React, { useState, useEffect, useRef } from "react";
 import * as api from "./airline_api.js";
 import { I } from "./components/Icon.jsx";
-import { CitySelect, RouteCard, FlightTable } from "./components/FlightComponents.jsx";
+import {
+  CitySelect,
+  RouteCard,
+  FlightTable,
+} from "./components/FlightComponents.jsx";
 import { cityLabel, today, elapsed } from "./display_helpers.js";
 
-// Main application. React state controls the visible screen and input values;
-// all actual airline operations are performed by the C++ backend.
+// React manages the screens and forms. C++ handles flight queries and bookings.
 export default function App() {
-  // useState returns [currentValue, setter]. Calling a setter updates the value
-  // and causes React to render again. The initial values below set the default page.
-  // Navigation, search type and selected cities.
+  // The form starts on Explore with Lahore and Karachi selected.
   const [page, setPage] = useState("explore"),
     [mode, setMode] = useState("route"),
     [from, setFrom] = useState("Lahore"),
     [to, setTo] = useState("Karachi");
-  // Last submitted search, results, error messages and mobile menu.
+
+  // Keep the last submitted query separate from edits still in the form.
   const [query, setQuery] = useState({
-    from: "Lahore",
-    to: "Karachi",
-    mode: "route",
-  }),
+      from: "Lahore",
+      to: "Karachi",
+      mode: "route",
+    }),
+    // The initializer runs the default search when App first mounts.
     [results, setResults] = useState(() => api.findRoute("Lahore", "Karachi")),
     [error, setError] = useState(""),
     [menu, setMenu] = useState(false);
-  // Schedule/DFS filters.
+
+  // Schedule and Network share a city so switching pages keeps the selection.
   const [scheduleCity, setScheduleCity] = useState("Lahore"),
     [scheduleMode, setScheduleMode] = useState("departures");
-  // Booking list, passenger filters, booking modal and transient notifications.
+
+  // Track saved bookings, the passenger list selection and feedback messages.
   const [res, setRes] = useState(() => api.getReservations()),
     [filter, setFilter] = useState(""),
     [flightNo, setFlightNo] = useState(String(api.flights[0].no)),
     [modal, setModal] = useState(null),
     [toast, setToast] = useState(""),
     [bookError, setBookError] = useState("");
-  // Controlled form inputs for creating a reservation.
+
+  // Keep the booking form separate from saved reservations until confirmation.
   const [first, setFirst] = useState(""),
     [last, setLast] = useState(""),
     [date, setDate] = useState(today()),
     [trip, setTrip] = useState("oneway"),
     [returnDate, setReturnDate] = useState(today()),
     [returnChoice, setReturnChoice] = useState("0");
-  // A ref stores the actual results-section DOM element, without triggering a render.
+
+  // This ref lets search scroll to the results after React renders them.
   const resultsRef = useRef(null);
+
   // Switch pages without reloading or losing the in-memory C++ database.
   function navigate(p) {
     setPage(p);
+    // Close the mobile menu and clear search feedback when changing pages.
     setMenu(false);
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
   // Read selected cities and call either FindRoute or Dijkstra through WASM.
   function search(
     e,
@@ -58,6 +68,7 @@ export default function App() {
   ) {
     // Prevent native form submission (which would refresh the page and reset state).
     e?.preventDefault();
+    // Reject identical endpoints before replacing the previous results.
     if (fromOverride === toOverride) {
       setError("Choose two different cities.");
       return;
@@ -66,6 +77,7 @@ export default function App() {
     // Save submitted selections separately so labels still match displayed results
     // while the user changes the search form.
     setQuery({ from: fromOverride, to: toOverride, mode: modeOverride });
+    // The chosen mode determines which C++ algorithm supplies the cards.
     setResults(
       modeOverride === "shortest"
         ? api.shortestPath(fromOverride, toOverride)
@@ -81,6 +93,7 @@ export default function App() {
       80,
     );
   }
+
   // Shortcut cards use the same search handler as the main form.
   function quick(a, b) {
     // Pass the new cities explicitly: state updates are not guaranteed to be immediate.
@@ -90,6 +103,7 @@ export default function App() {
     setPage("explore");
     search(null, a, b, "route");
   }
+
   // Open booking dialog for the selected C++ route and clear previous inputs.
   function startBook(legs) {
     // A non-null modal value opens the dialog and stores the selected itinerary.
@@ -102,21 +116,24 @@ export default function App() {
     setReturnChoice("0");
     setBookError("");
   }
+
   // For a round trip, ask C++ for the reverse route. On the same day,
   // omit reverse departures that occur before the outbound arrival.
-  // Optional chaining/conditional values keep the form safe while the dialog is closed.
+  // With no itinerary selected, the dialog needs no return options.
   const returns = modal
     ? api
-      .findRoute(modal.legs.at(-1).to, modal.legs[0].from)
-      .filter(
-        (legs) => returnDate !== date || legs[0].dep >= modal.legs.at(-1).arr,
-      )
+        .findRoute(modal.legs.at(-1).to, modal.legs[0].from)
+        .filter(
+          (legs) => returnDate !== date || legs[0].dep >= modal.legs.at(-1).arr,
+        )
     : [];
+
   // Validate visible form fields, then request the C++ reservation operation.
   function book(e) {
     e.preventDefault();
     if (!first.trim() || !last.trim())
       return setBookError("Please enter both names.");
+    // ISO dates sort by year, month and day, so strings can be compared directly.
     if (date < today()) return setBookError("Choose today or a future date.");
     if (trip === "roundtrip" && (!returns.length || returnDate < date))
       return setBookError("Choose a valid return trip and date.");
@@ -129,6 +146,7 @@ export default function App() {
         trip,
         legs: modal.legs,
         returnDate: trip === "roundtrip" ? returnDate : null,
+        // Use the first return route if the selected index is no longer available.
         returnLegs:
           trip === "roundtrip"
             ? returns[Number(returnChoice)] || returns[0]
@@ -140,17 +158,19 @@ export default function App() {
       setToast("Reservation created");
       navigate("reservations");
     } catch (error) {
+      // Keep the dialog open so the passenger can correct the booking.
       setBookError(error.message || "Unable to create reservation.");
     }
   }
-  // Automatically hide notifications and allow Escape to dismiss the dialog.
-  // Effects run after rendering. The returned cleanup cancels timers/listeners
-  // when dependencies change or the component is removed.
+
+  // Cancel the old timer so a new notification gets the full 3.5 seconds.
   useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(""), 3500);
     return () => clearTimeout(id);
   }, [toast]);
+
+  // Listen for Escape only while the booking dialog is open.
   useEffect(() => {
     if (!modal) return;
     function esc(e) {
@@ -159,7 +179,8 @@ export default function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [modal]);
-  // Central navigation menu.
+
+  // Central navigation menu. Each page below matches one or more project tasks.
   const nav = [
     ["explore", "Explore"],
     ["schedule", "Flight schedule"],
@@ -167,6 +188,7 @@ export default function App() {
     ["reservations", "Reservations"],
     ["passengers", "Passengers"],
   ];
+
   // Filter displayed reservations by passenger name or existing booking reference.
   // filter creates a display-only subset; it does not alter the C++ list.
   const matching = res.filter((r) =>
@@ -174,7 +196,8 @@ export default function App() {
       .toLowerCase()
       .includes(filter.toLowerCase()),
   );
-  // Compute each database query once per render, not once per displayed card.
+
+  // Run only the queries needed by the visible page.
   const reachableCities = page === "network" ? api.reachable(scheduleCity) : [];
   const passengers = page === "passengers" ? api.getPassengers(flightNo) : [];
   const displayedFlights =
@@ -183,11 +206,11 @@ export default function App() {
         ? api.flights
         : api.schedule(scheduleCity, scheduleMode)
       : [];
-  // JSX describes the rendered interface. className connects elements to CSS;
-  // braces insert JavaScript values, && renders conditionally, and map repeats elements.
+
+  // Keep navigation and the footer visible while the selected page changes.
   return (
     <div className="site">
-      {/* Navigation and mobile hamburger menu */}
+      {/* Desktop and mobile share the same page links and active selection. */}
       <header className="nav-wrap">
         <div className="nav">
           <button
@@ -202,6 +225,7 @@ export default function App() {
               aeroline<span className="brand-dot">.</span>
             </span>
           </button>
+          {/* On phones, the menu button toggles the CSS class that reveals these links. */}
           <nav className={menu ? "open" : ""}>
             {nav.map(([p, l]) => (
               <button
@@ -227,7 +251,7 @@ export default function App() {
       <main className="container">
         {page === "explore" ? (
           <>
-            {/* Hero photograph and introductory headline (change styles in styles/02-explore.css) */}
+            {/* The overlay keeps the heading readable over the background photo. */}
             <section className="hero">
               <div className="hero-overlay" />
               <div className="hero-content">
@@ -245,7 +269,8 @@ export default function App() {
                 </p>
               </div>
             </section>
-            {/* Route/shortest-path search form */}
+
+            {/* Switching tabs changes the next search and clears the previous error. */}
             <section className="search-box">
               <div
                 className="search-modes"
@@ -291,6 +316,7 @@ export default function App() {
                   className="swap icon-button"
                   aria-label="Swap cities"
                   onClick={() => {
+                    // Both setters read the current render, so neither city is overwritten.
                     setFrom(to);
                     setTo(from);
                     setError("");
@@ -306,6 +332,7 @@ export default function App() {
                     setError("");
                   }}
                 />
+                {/* Match the instructions and submit button to the selected algorithm. */}
                 <div className="search-description">
                   <I name={mode === "route" ? "ticket" : "clock"} size={22} />
                   <div>
@@ -328,13 +355,16 @@ export default function App() {
                   </span>
                 </button>
               </form>
+
+              {/* Announce validation errors without clearing the previous results. */}
               {error && (
                 <p className="error" role="alert">
                   {error}
                 </p>
               )}
             </section>
-            {/* Route results (flight cards, explicit Dijkstra path, or no-route state) */}
+
+            {/* Use the submitted query so editing the form leaves these labels accurate. */}
             <section className="results-section" ref={resultsRef}>
               <div className="section-head">
                 <div>
@@ -350,8 +380,8 @@ export default function App() {
                       ? query.mode === "shortest"
                         ? "Fastest valid same-day journey"
                         : results.length +
-                        " available " +
-                        (results.length === 1 ? "route" : "routes")
+                          " available " +
+                          (results.length === 1 ? "route" : "routes")
                       : "No matching routes"}{" "}
                     · Daily timetable
                   </p>
@@ -365,7 +395,7 @@ export default function App() {
               </div>
               <div className="results-layout">
                 <div className="result-grid">
-                  {/* Render route cards if the backend found options; otherwise show feedback. */}
+                  {/* Route results allow booking. Dijkstra results show the city sequence. */}
                   {results.length ? (
                     results.map((legs, i) => (
                       <RouteCard
@@ -387,7 +417,7 @@ export default function App() {
                     </div>
                   )}
                 </div>
-                {/* Quick example routes from the provided flight timetable */}
+                {/* Each shortcut fills both fields and runs a route search immediately. */}
                 <aside className="side-card">
                   <div className="side-head">
                     <I name="globe" size={22} />
@@ -420,7 +450,7 @@ export default function App() {
           </>
         ) : (
           <>
-            {/* Shared banner for the other pages */}
+            {/* Reuse the banner layout and vary its text by page. */}
             <section className="sub-hero">
               <div className="sub-hero-inner">
                 <span className="eyebrow">AEROLINE</span>
@@ -444,11 +474,12 @@ export default function App() {
                 </p>
               </div>
             </section>
-            {/* departure and arrival tables from C++ */}
+
+            {/* Tasks 2 and 3: departure and arrival tables from C++ */}
             {page === "schedule" && (
               <section className="panel content-panel">
                 <div className="toolbar">
-                  {/* Schedule mode controls which C++ linked list the API reads. */}
+                  {/* The schedule mode selects departures, arrivals or the full timetable. */}
                   <div className="segment">
                     {["departures", "arrivals", "all"].map((m) => (
                       <button
@@ -460,6 +491,7 @@ export default function App() {
                       </button>
                     ))}
                   </div>
+                  {/* Only departures and arrivals need a city filter. */}
                   {scheduleMode !== "all" && (
                     <label className="select-label">
                       City
@@ -477,7 +509,8 @@ export default function App() {
                 <FlightTable flights={displayedFlights} />
               </section>
             )}
-            {/* served cities and DFS reachability */}
+
+            {/* Tasks 1 and 4: served cities and DFS reachability */}
             {page === "network" && (
               <section className="panel content-panel">
                 <div className="section-head">
@@ -497,7 +530,7 @@ export default function App() {
                     </select>
                   </label>
                 </div>
-                {/* Every city gets a card; DFS visited results determine its status label. */}
+                {/* Compare each city with the DFS result from the selected starting city. */}
                 <div className="city-grid">
                   {api.cities.map((c) => (
                     <div className="network-city" key={c.name}>
@@ -518,6 +551,7 @@ export default function App() {
                             ? "Reachable"
                             : "Unreachable"}
                       </span>
+                      {/* The starting city's own card picks another city to avoid a self-route. */}
                       <button
                         className="btn outline"
                         onClick={() =>
@@ -536,7 +570,8 @@ export default function App() {
                 </div>
               </section>
             )}
-            {/* display/search and delete reservation records */}
+
+            {/* Tasks 8 and 9: display/search and delete reservation records */}
             {page === "reservations" && (
               <section className="panel content-panel">
                 <div className="section-head">
@@ -568,6 +603,7 @@ export default function App() {
                 </label>
                 {matching.length ? (
                   <div className="booking-grid">
+                    {/* Booking IDs keep each card tied to its passenger as the list changes. */}
                     {matching.map((r) => (
                       <article className="booking-card" key={r.id}>
                         <div className="route-card-head">
@@ -599,6 +635,7 @@ export default function App() {
                               {api.time(leg.dep)} – {api.time(leg.arr)}
                             </p>
                           ))}
+
                         {/* The return schedule includes its date and every return flight. */}
                         {r.returnLegs?.length > 0 && (
                           <>
@@ -613,12 +650,14 @@ export default function App() {
                             ))}
                           </>
                         )}
+
                         {/* Confirm before asking C++ to unlink/delete this booking. */}
                         <button
                           className="btn outline danger"
                           onClick={() => {
                             if (window.confirm("Delete this reservation?")) {
                               try {
+                                // Refresh the list only after the backend accepts the deletion.
                                 api.deleteReservation(r.id);
                                 setRes(api.getReservations());
                                 setToast("Reservation deleted");
@@ -650,7 +689,8 @@ export default function App() {
                 )}
               </section>
             )}
-            {/* C++ already keeps the passenger list sorted by last name */}
+
+            {/* Task 10 shows the passenger list for one selected flight number. */}
             {page === "passengers" && (
               <section className="panel content-panel">
                 <div className="toolbar">
@@ -690,6 +730,7 @@ export default function App() {
                       ))}
                     </tbody>
                   </table>
+                  {/* Keep the flight selector available even if nobody has booked yet. */}
                   {!passengers.length && (
                     <div className="empty">
                       No passengers booked on this flight.
@@ -707,7 +748,8 @@ export default function App() {
         </div>
         <span>Flight reservation simulator</span>
       </footer>
-      {/* reservation dialog. Uses the chosen route from C++ */}
+
+      {/* Task 7: reservation dialog. Uses the chosen route from C++ */}
       {/* A click outside the dialog closes it; inner clicks stop propagation. */}
       {modal && (
         <div className="modal-backdrop" onClick={() => setModal(null)}>
@@ -731,6 +773,7 @@ export default function App() {
                 <I name="x" />
               </button>
             </div>
+            {/* Show the selected flights so the passenger can check the itinerary. */}
             <div className="modal-route">
               <b>
                 {modal.legs[0].from} → {modal.legs.at(-1).to}
@@ -740,7 +783,7 @@ export default function App() {
                 {elapsed(modal.legs)}
               </span>
             </div>
-            {/* Inputs below are controlled: values live in App state. */}
+            {/* Each input updates the state that book reads on submission. */}
             <form onSubmit={book}>
               <div className="segment">
                 <button
@@ -778,6 +821,8 @@ export default function App() {
                     maxLength={100}
                   />
                 </label>
+
+                {/* Moving departure past the return date moves both dates together. */}
                 <label>
                   Departure date
                   <input
@@ -793,6 +838,7 @@ export default function App() {
                     required
                   />
                 </label>
+
                 {/* Only round trips require a return date and a return route. */}
                 {trip === "roundtrip" && (
                   <label>
@@ -810,6 +856,7 @@ export default function App() {
                   </label>
                 )}
               </div>
+              {/* Each option identifies a complete return itinerary by its array index. */}
               {trip === "roundtrip" && (
                 <label className="return-select">
                   Return flight
@@ -830,6 +877,7 @@ export default function App() {
                   </select>
                 </label>
               )}
+
               {/* Keep errors visible and disable confirmation if no return route exists. */}
               {bookError && <p className="error">{bookError}</p>}
               <button
@@ -846,6 +894,7 @@ export default function App() {
           </section>
         </div>
       )}
+
       {/* useEffect clears this status message after 3.5 seconds. */}
       {toast && (
         <div role="status" className="toast">

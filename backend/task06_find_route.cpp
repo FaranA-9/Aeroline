@@ -1,18 +1,15 @@
 // Find a direct or valid one-stop route.
+
 #include "airline_database.h"
 #include <iostream>
 using namespace std;
 
-// ----------------------------------------------------------------------
-// Operation 6: FindRoute. This is NOT the same as shortest path.
-// Per the PDF, choose a direct flight if there is one. Otherwise compare
-// the source departure list with the destination arrival list, accepting
-// one intermediate city and a minimum connection time of 30 minutes.
-// ----------------------------------------------------------------------
+// Prefer direct flights. Only consider one stop if there is no direct service.
 vector<RouteType> FindRoutes(const char *startCity, const char *endCity) {
     vector<RouteType> routes;
     if (FindCityIndex(startCity) == -1 || FindCityIndex(endCity) == -1 ||
-        SameCity(startCity, endCity)) return routes;
+        SameCity(startCity, endCity))
+        return routes;
 
     // Scan the origin's already sorted departure list for a direct connection first.
     FlightType *departures = CityDepartureList(startCity);
@@ -21,15 +18,18 @@ vector<RouteType> FindRoutes(const char *startCity, const char *endCity) {
             routes.push_back({0, 1, p->FlightNo, 0});
 
     // Direct flights take priority, even if a connection also exists.
-    if (!routes.empty()) return routes;
+    if (!routes.empty())
+        return routes;
 
     // If no direct flight exists, pair an origin departure with a destination arrival.
     FlightType *arrivals = CityArrivalList(endCity);
     for (FlightType *p = departures; p; p = p->nextDeparture) {
         for (FlightType *q = arrivals; q; q = q->nextArrival) {
             // The connecting airport must match, then check the time gap.
-            if (!SameCity(p->endCity, q->startCity)) continue;
+            if (!SameCity(p->endCity, q->startCity))
+                continue;
             int wait = ToMinutes(q->timeDepart) - ToMinutes(p->timeArrival);
+            // The route stores two flight numbers. The booking step supplies the date later.
             if (wait >= MINLAYOVER)
                 routes.push_back({0, 2, p->FlightNo, q->FlightNo});
         }
@@ -41,12 +41,13 @@ int FindRoute(const char *startCity, const char *endCity, RouteType &route) {
     // The GUI can show all valid options, but the console needs only one.
     vector<RouteType> options = FindRoutes(startCity, endCity);
     route = {};
-    if (options.empty()) return -1;
-    route = options.front();
+    if (options.empty())
+        return -1;
+    route = options.front(); // use the first valid option
     return 0;
 }
 
-// Keep both spellings available to callers.
+// Alias retained because the supplied project uses both spellings.
 int findRoute(const char *startCity, const char *endCity, RouteType &route) {
     return FindRoute(startCity, endCity, route);
 }
@@ -57,16 +58,17 @@ void printRoute(int ifExists, RouteType route) {
         return;
     }
     FlightType *first = FlightByNumber(route.FlightNo1);
-    if (!first) return;
+    if (!first)
+        return;
     PrintFlightTableHeader();
     DisplayFlightInfo(first);
     // A two-leg route has a second flight and a layover to display.
     if (route.nHops == 2) {
         FlightType *second = FlightByNumber(route.FlightNo2);
-        if (!second) return;
+        if (!second)
+            return;
         DisplayFlightInfo(second);
         cout << "Layover in " << first->endCity << ": "
-             << ToMinutes(second->timeDepart) - ToMinutes(first->timeArrival)
-             << " minutes\n";
+             << ToMinutes(second->timeDepart) - ToMinutes(first->timeArrival) << " minutes\n";
     }
 }
