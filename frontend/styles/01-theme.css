@@ -1,0 +1,178 @@
+/* Include padding and borders in width/height calculations for predictable sizing. */
+* {
+  box-sizing: border-box;
+}
+/* Theme variables, default page font and colour palette */
+/* Edit the -- variables for common colours. Remaining hex values are local accents. */
+:root {
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #172f3d;
+  background: #eef3f6;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --ink: #172f3d;
+  --muted: #657887;
+  --navy: #163e54;
+  --blue: #226587;
+  --line: #e2eaee;
+  --white: #fff;
+  --accent: #5fc9bd;
+}
+/* Remove browser default margins, keep a minimum usable phone width. */
+body {
+  margin: 0;
+  min-width: 320px;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+/* Keyboard users need a visible focus indicator. */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #4dabc8;
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+button {
+  border: 0;
+  color: inherit;
+  background: none;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+small {
+  display: block;
+}
+a {
+  color: inherit;
+}
+/* Page shell and navigation */
+/* Center the application and limit width on ultrawide displays. */
+.site {
+  max-width: 1540px;
+  margin: auto;
+  background: #f7fafb;
+  min-height: 100vh;
+  box-shadow: 0 0 60px #2940510a;
+}
+.nav-wrap {
+  background: #fff;
+  border-bottom: 1px solid #edf1f3;
+  position: relative;
+  z-index: 5;
+}
+/* Flexbox aligns branding, menu and right-side controls in one row. */
+.nav {
+  height: 78px;
+  max-width: 1320px;
+  margin: auto;
+  padding: 0 33px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -1.9px;
+  white-space: nowrap;
+  padding: 0;
+}
+.brand-mark {
+  height: 39px;
+  width: 39px;
+  background: #1e536d;
+  color: white;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 7px #123b4e20;
+  transform: rotate(-7deg);
+}
+.brand-mark svg {
+  transform: rotate(7deg);
+}
+.brand-dot {
+  color: #369c9c;
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 100%;
+}
+nav button {
+  font-size: 14px;
+  font-weight: 550;
+  color: #61727e;
+  white-space: nowrap;
+  padding: 0;
+  position: relative;
+  height: 100%;
+}
+nav button:hover,
+nav button.active {
+  color: #1e536d;
+}
+/* Pseudo-element draws the underline on the currently selected page. */
+nav button.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  background: #347b92;
+  left: 0;
+  right: 0;
+  border-radius: 3px 3px 0 0;
+}
+.nav-right {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.demo-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #eff6f7;
+  border: 1px solid #d8e9e9;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 7px 11px;
+  color: #3b6b70;
+  white-space: nowrap;
+}
+.demo-pill span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5a9a90;
+}
+/* Hidden on desktop; 04-responsive.css reveals it on mobile. */
+.hamburger {
+  display: none !important;
+}

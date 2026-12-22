@@ -1,0 +1,8 @@
+# Netlify runs Vite to package the GUI, public assets and precompiled C++ binary.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Use Node 22 for reproducible deployment builds.
+[build.environment]
+  NODE_VERSION = "22"

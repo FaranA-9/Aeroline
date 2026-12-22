@@ -1,0 +1,10 @@
+.DS_Store
+__MACOSX/
+._*
+node_modules/
+dist/
+/aeroline
+/test-airline
+*.docx
+*.pptx
+*.mp4

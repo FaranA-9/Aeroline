@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Character encoding and screen scaling keep the site readable on phones. -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- Browser tab colour, description, install metadata and favicon. -->
+  <meta name="theme-color" content="#153c50" />
+  <meta name="description" content="Aeroline — flight search, route exploration, and airline reservations." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/assets/icon.png" />
+  <title>Aeroline — Find your next connection</title>
+</head>
+<body>
+  <!-- React renders the entire interface into this element. -->
+  <div id="root"></div>
+  <!-- Vite loads the main JS module; that module initializes the C++ backend. -->
+  <script type="module" src="/frontend/main.jsx"></script>
+</body>
+</html>
