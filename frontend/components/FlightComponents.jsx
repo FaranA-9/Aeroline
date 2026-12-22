@@ -110,7 +110,7 @@ export function RouteCard({ legs, book, onBook, shortest }) {
           ))}
         </div>
       )}
-      {/* Convert ordered flight legs to the city sequence requested in task 5. */}
+      {/* Convert ordered flight legs to the city sequence. */}
       {shortest && (
         <div className="path-list">
           {[first.from, ...legs.map((l) => l.to)].map((c, i) => (
@@ -124,7 +124,7 @@ export function RouteCard({ legs, book, onBook, shortest }) {
       {/* Only direct/one-stop route searches may start a reservation. */}
       {book && (
         <div className="route-card-foot">
-          <span>Course timetable</span>
+          <span>Daily timetable</span>
           <button className="btn outline" onClick={() => onBook(legs)}>
             Select flight
           </button>

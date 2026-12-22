@@ -30,7 +30,7 @@ for (const name of ["airline_database.h", "console_input.h", ...sources]) {
 // The native Makefile instead compiles these same C++ files as separate units.
 files["web.cpp"] = sources.map(name => '#include "' + name + '"').join("\n");
 
-// C++17 is the course language version; -O2 optimizes the generated binary.
+// C++17 is the target language version; -O2 optimizes the generated binary.
 // The reactor model exports callable functions instead of running a console main().
 // Export only the two bridge functions that JavaScript calls.
 const result = await runClang(

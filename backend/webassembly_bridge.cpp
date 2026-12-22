@@ -1,5 +1,5 @@
 // WebAssembly bridge: converts the shared C++ database results into JSON.
-// React never reimplements the DSA algorithms. This file is plumbing only.
+// React never reimplements the routing or booking algorithms. This file is plumbing only.
 // The small exported C interface is also easy to test from Node.js.
 #include "airline_database.h"
 #include <string>
@@ -104,7 +104,7 @@ const char *web_call(int op, int a, int b, int c, int d, int e, int f, int g, in
             ReadFlightData();
             output = "true";
             break;
-        case 1: // Task 1: serviced cities.
+        case 1: // serviced cities.
             output = "[";
             for (int i = 0; i < MAXCITY; ++i) {
                 if (!cityList[i].cityName) continue;
@@ -120,7 +120,7 @@ const char *web_call(int op, int a, int b, int c, int d, int e, int f, int g, in
             output = FlightListJson(numbers);
             break;
         }
-        case 3: { // Task 6: direct/one-stop route(s).
+        case 3: { // direct/one-stop route(s).
             output = "[";
             for (const RouteType &route : FindRoutes(input1, input2)) {
                 if (output.size() > 1) output += ",";
@@ -129,12 +129,12 @@ const char *web_call(int op, int a, int b, int c, int d, int e, int f, int g, in
             output += "]";
             break;
         }
-        case 4: { // Task 5: shortest valid travel time (Dijkstra).
+        case 4: { // shortest valid travel time (Dijkstra).
             vector<int> path = ShortestPath(input1, input2);
             output = path.empty() ? "[]" : "[" + FlightListJson(path) + "]";
             break;
         }
-        case 5: { // Tasks 2 and 3: traverse the appropriate sorted linked list.
+        case 5: { // traverse the appropriate sorted linked list.
             vector<int> numbers;
             FlightType *p = a ? CityArrivalList(input1) : CityDepartureList(input1);
             while (p) {
@@ -144,7 +144,7 @@ const char *web_call(int op, int a, int b, int c, int d, int e, int f, int g, in
             output = FlightListJson(numbers);
             break;
         }
-        case 6: { // Task 4: DFS reachable cities.
+        case 6: { // DFS reachable cities.
             int start = FindCityIndex(input1);
             bool visited[MAXCITY] = {};
             DFS(start, visited);
@@ -158,17 +158,17 @@ const char *web_call(int op, int a, int b, int c, int d, int e, int f, int g, in
             output += "]";
             break;
         }
-        case 7: // Task 8: GUI displays the reservation schedule(s).
+        case 7: // GUI displays the reservation schedule(s).
             output = ReservationsJson();
             break;
-        case 8: // Task 7: validate selected route and insert reservation.
+        case 8: // validate selected route and insert reservation.
             output = ReservationJson(CreateSelectedReservation(input1, input2,
                         a, b, c, d, e, f, g, h));
             break;
-        case 9: // Task 9: remove selected booking and update passenger counts.
+        case 9: // remove selected booking and update passenger counts.
             output = DeleteReservationById(a) ? "true" : "false";
             break;
-        case 10: // Task 10: passengers on the selected flight.
+        case 10: // passengers on the selected flight.
             output = ReservationsJson(a);
             break;
         default:

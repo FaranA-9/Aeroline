@@ -286,7 +286,7 @@
     font-size: 23px;
   }
 }
-/* Very narrow phones: compact margins and hide the course-data pill. */
+/* Very narrow phones: compact margins and hide the timetable pill. */
 @media (max-width: 365px) {
   .demo-pill {
     display: none;

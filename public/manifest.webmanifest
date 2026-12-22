@@ -1,7 +1,7 @@
 {
   "name": "Aeroline",
   "short_name": "Aeroline",
-  "description": "Aeroline \u2014 EE222 Airline Reservation System",
+  "description": "Aeroline Airline Reservation System",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

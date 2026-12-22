@@ -1,5 +1,4 @@
-// Task 01 — Show all cities served by the airline (5 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// Show all cities served by the airline.
 #include "airline_database.h"
 #include <iostream>
 #include <iomanip>

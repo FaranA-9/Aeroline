@@ -1,5 +1,4 @@
-// Task 04 — List all reachable cities using DFS (10 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// List all reachable cities using DFS.
 #include "airline_database.h"
 #include <iostream>
 using namespace std;

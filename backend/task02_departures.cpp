@@ -1,5 +1,4 @@
-// Task 02 — Display departures sorted by departure time (10 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// Display departures sorted by departure time.
 #include "airline_database.h"
 #include <iostream>
 using namespace std;

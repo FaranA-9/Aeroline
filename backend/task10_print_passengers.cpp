@@ -1,5 +1,4 @@
-// Task 10 — List passengers in last-name order (10 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// List passengers in last-name order.
 #include "airline_database.h"
 #include <iostream>
 using namespace std;

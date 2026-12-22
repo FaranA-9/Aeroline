@@ -1,5 +1,4 @@
-// Task 03 — Display arrivals sorted by arrival time (10 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// Display arrivals sorted by arrival time.
 #include "airline_database.h"
 #include <iostream>
 using namespace std;

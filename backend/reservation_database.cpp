@@ -12,7 +12,7 @@ static int nextReservationId = 1;
 
 // ----------------------------------------------------------------------
 // Passenger database: sorted singly linked list. We allocate one reservation
-// node plus two C-style strings, as the project asks. The list is kept sorted
+// node plus two C-style strings. The list is kept sorted
 // by last name, then first name, so printing passengers needs no extra sort.
 // ----------------------------------------------------------------------
 

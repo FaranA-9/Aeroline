@@ -8,11 +8,11 @@ Read the README first. This guide explains what happens in the code and why the 
 
 **Website:** index.html → frontend/main.jsx → initBackend() → WebAssembly initialization → App.jsx → airline_api.js → webassembly_bridge.cpp → same C++ functions → JSON result → React updates the screen.
 
-WebAssembly is a compiled format. The C++ code still runs the DSA operations, but in the browser instead of a native executable.
+WebAssembly is a compiled format. The C++ code still runs the routing and booking logic, but in the browser instead of a native executable.
 
 ## 2. Flight database (operations 1–3)
 
-Read airline_database.h and flight_database.cpp for shared structures and storage, then task01_list_cities.cpp, task02_departures.cpp and task03_arrivals.cpp for the three assigned operations.
+Read airline_database.h and flight_database.cpp for shared structures and storage, then task01_list_cities.cpp, task02_departures.cpp and task03_arrivals.cpp for the three menu options.
 
 - The **hash table** cityList has 30 slots. Hash sums lowercase character codes and takes the remainder after division by MAXCITY. If two cities hash to the same slot, use **linear probing** (try successive slots, wrapping to zero).
 - An unused city slot has a null cityName. Each used slot contains two pointers: its departure list head and arrival list head.
@@ -129,11 +129,11 @@ Let C = cities, F = flights, R = reservations, D/A = relevant departure/arrival 
 | Dijkstra | O(F²) time, O(F) auxiliary space |
 | FindRoute | O(D) direct scan; O(D × A) if pairing connections |
 | List cities | O(C² + F): sort city names and count linked-list entries |
-| Task 7: create reservation | O(S + R + log F), where S is route-search cost for requested direction(s) |
-| Tasks 8–9: schedule/deletion | O(R + K log F), where K is the number of matching bookings |
-| Task 10: list passengers | O(R + log F) |
+| create reservation | O(S + R + log F), where S is route-search cost for requested direction(s) |
+| schedule/deletion | O(R + K log F), where K is the number of matching bookings |
+| list passengers | O(R + log F) |
 
-For the assignment limits (30 cities, 200 flights), simple array-based Dijkstra avoids the additional complexity of a priority queue.
+For the configured limits (30 cities, 200 flights), simple array-based Dijkstra avoids the additional complexity of a priority queue.
 
 ## 8. Suggested reading order for understanding your part
 

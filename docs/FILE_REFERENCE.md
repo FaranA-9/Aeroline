@@ -7,7 +7,7 @@ Every editable programming/configuration file has comments where its format perm
 | Field | Meaning |
 | --- | --- |
 | name, version | Package name/version metadata |
-| private | Prevents accidentally publishing this student project as an npm package |
+| private | Prevents accidentally publishing this app as an npm package |
 | type: module | Enables JavaScript import/export syntax in Node |
 | scripts.dev | Starts Vite's local development server |
 | scripts.build | Builds production resources in dist |
@@ -39,9 +39,9 @@ The GUI continues to work as a normal website without installing anything.
 - Makefile: compiles the two database modules and ten numbered task files for the console/native tests. Recipe lines use tabs.
 - backend/console_input.h: shared getline-based input and number parsing for terminal functions.
 - backend/airline_database.h: shared C++ types, constants and function declarations.
-- backend/task01_*.cpp through task10_*.cpp: the ten numbered assignment operations; see the README for direct file links.
+- backend/task01_*.cpp through task10_*.cpp: one implementation per console menu option.
 - netlify.toml: build command, output directory and Node version.
-- .gitignore: excludes local packages, compiled native executables, local packages and logs; dist and the WASM binary are included deliberately.
+- .gitignore: excludes dependencies, native executables and dist/. The WebAssembly binary is tracked.
 - public/sw.js: existing production service worker; tries network first, caches fetched same-origin files, falls back to cached resources when unavailable. It is not a reservation database.
 - scripts/build_webassembly.mjs: reads source, invokes the optional compiler, writes public/airline.wasm.
 - tests/test_backend.cpp: uses assertions to check C++ core behavior independently.
@@ -49,10 +49,10 @@ The GUI continues to work as a normal website without installing anything.
 
 ## Binary assets and generated code
 
-- public/assets/coast.webp: editable/replacable hero image. Keep the filename or update the CSS background URL.
+- public/assets/coast.webp: editable/replaceable hero image. Keep the filename or update the CSS background URL.
 - public/assets/icon.png, icon-512.png: app icons. Keep paths consistent with the manifest and HTML.
 - public/airline.wasm: compiled C++ binary. Regenerate with npm run build:wasm after C++ changes.
 - dist: generated production copy, including compressed JS/CSS, HTML, WebAssembly and assets. Do not manually edit these files; rebuild using npm run build.
-- node_modules: external libraries installed by npm ci. Not included in the ZIP; do not edit.
+- node_modules: external libraries installed by npm ci. Excluded from Git.
 
 Images, compiled binaries and generated output are not editable source files and cannot use normal explanatory comments. The comments are in their source or configuration files instead.

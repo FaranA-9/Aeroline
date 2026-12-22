@@ -1,5 +1,4 @@
-// Task 09 — Delete a passenger reservation (10 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// Delete a passenger reservation.
 #include "airline_database.h"
 #include <iostream>
 #include "console_input.h"

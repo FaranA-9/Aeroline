@@ -159,7 +159,7 @@ export default function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [modal]);
-  // Central navigation menu. Each page below matches one or more project tasks.
+  // Central navigation menu.
   const nav = [
     ["explore", "Explore"],
     ["schedule", "Flight schedule"],
@@ -353,7 +353,7 @@ export default function App() {
                         " available " +
                         (results.length === 1 ? "route" : "routes")
                       : "No matching routes"}{" "}
-                    · Course timetable
+                    · Daily timetable
                   </p>
                 </div>
                 <button
@@ -382,7 +382,7 @@ export default function App() {
                       <h3>No route found</h3>
                       <p>
                         Try another city pair. Some connections are unavailable
-                        in the course timetable.
+                        in the daily timetable.
                       </p>
                     </div>
                   )}
@@ -444,7 +444,7 @@ export default function App() {
                 </p>
               </div>
             </section>
-            {/* Tasks 2 and 3: departure and arrival tables from C++ */}
+            {/* departure and arrival tables from C++ */}
             {page === "schedule" && (
               <section className="panel content-panel">
                 <div className="toolbar">
@@ -477,13 +477,13 @@ export default function App() {
                 <FlightTable flights={displayedFlights} />
               </section>
             )}
-            {/* Tasks 1 and 4: served cities and DFS reachability */}
+            {/* served cities and DFS reachability */}
             {page === "network" && (
               <section className="panel content-panel">
                 <div className="section-head">
                   <div>
                     <h2>Served cities</h2>
-                    <p>{api.cities.length} cities in the course database</p>
+                    <p>{api.cities.length} cities in the network</p>
                   </div>
                   <label className="select-label">
                     Reachable from
@@ -536,7 +536,7 @@ export default function App() {
                 </div>
               </section>
             )}
-            {/* Tasks 8 and 9: display/search and delete reservation records */}
+            {/* display/search and delete reservation records */}
             {page === "reservations" && (
               <section className="panel content-panel">
                 <div className="section-head">
@@ -650,7 +650,7 @@ export default function App() {
                 )}
               </section>
             )}
-            {/* Task 10: C++ already keeps the passenger list sorted by last name */}
+            {/* C++ already keeps the passenger list sorted by last name */}
             {page === "passengers" && (
               <section className="panel content-panel">
                 <div className="toolbar">
@@ -705,9 +705,9 @@ export default function App() {
         <div className="footer-brand">
           <I name="plane" size={19} /> aeroline.
         </div>
-        <span>EE222 · Airline Reservation System</span>
+        <span>Flight reservation simulator</span>
       </footer>
-      {/* Task 7: reservation dialog. Uses the chosen route from C++ */}
+      {/* reservation dialog. Uses the chosen route from C++ */}
       {/* A click outside the dialog closes it; inner clicks stop propagation. */}
       {modal && (
         <div className="modal-backdrop" onClick={() => setModal(null)}>

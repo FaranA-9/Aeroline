@@ -6,8 +6,7 @@
 #include <string>
 #include <vector>
 
-// Limits and structures required by the EE222 project statement.
-// Fixed array capacities from the assignment. MINLAYOVER is in minutes.
+// Fixed array capacities for the timetable. MINLAYOVER is in minutes.
 #define MAXCITY 30
 #define MAXFLIGHT 200
 #define MINLAYOVER 30
@@ -104,7 +103,7 @@ void DisplayAllCities();                     // operation 1
 void DisplayDepartureList(const char *cityName); // operation 2
 void DisplayArrivalList(const char *cityName);   // operation 3
 
-// Tasks 4–6: graph functions (one implementation file per task).
+// graph functions (one implementation file per task).
 // visited[] is indexed by city hash-table slot, not by flight number.
 void DFS(int cityIndex, bool visited[]);
 void DisplayCitiesFrom(const char *startCity); // operation 4
@@ -127,7 +126,7 @@ void ChangeRouteCounts(const RouteType &route, int change);
 void RestoreReservationId(ReservationType *reservation, int restoredId);
 void RemoveReservation(ReservationType **link);
 
-// Task 7: validate dates, construct a node using the shared database and book it.
+// validate dates, construct a node using the shared database and book it.
 // A default argument allows console calls to omit the calendar year.
 bool ValidDate(int day, int year = 0);
 ReservationType *MakeReserveNode(const char *firstName, const char *lastName,
@@ -142,15 +141,15 @@ ReservationType *CreateSelectedReservation(const char *firstName, const char *la
     int return1, int return2, int restoredId = 0);
 
 void MakeReservation();                       // operation 7 (console prompt)
-// Task 8: print reservation schedules.
+// print reservation schedules.
 void PrintReservation(ReservationType *reservation);
 void PrintAllReservations();
 void PrintSchedule();                         // operation 8 (console prompt)
-// Task 9: remove bookings.
+// remove bookings.
 int DeleteReservationByName(const char *firstName, const char *lastName);
 bool DeleteReservationById(int id);
 void DeleteReserve();                        // operation 9 (console prompt)
-// Task 10: check and list passengers by flight number.
+// check and list passengers by flight number.
 bool ReservationIncludesFlight(const ReservationType *reservation, int flightNo);
 void PrintPassengers(int flightNo);           // operation 10
 void FreeReservations();

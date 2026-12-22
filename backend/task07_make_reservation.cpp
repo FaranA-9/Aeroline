@@ -1,5 +1,4 @@
-// Task 07 — Make a passenger reservation (10 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// Make a passenger reservation.
 #include "airline_database.h"
 #include <iostream>
 #include "console_input.h"

@@ -1,5 +1,4 @@
-// Task 05 — Find the shortest-time path using Dijkstra (10 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// Find the shortest-time path using Dijkstra.
 #include "airline_database.h"
 #include <iostream>
 #include <climits>

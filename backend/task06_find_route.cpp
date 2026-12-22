@@ -1,5 +1,4 @@
-// Task 06 — Find a direct or valid one-stop route (10 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// Find a direct or valid one-stop route.
 #include "airline_database.h"
 #include <iostream>
 using namespace std;
@@ -43,11 +42,11 @@ int FindRoute(const char *startCity, const char *endCity, RouteType &route) {
     vector<RouteType> options = FindRoutes(startCity, endCity);
     route = {};
     if (options.empty()) return -1;
-    route = options.front(); // the assignment permits any valid option
+    route = options.front();
     return 0;
 }
 
-// Alias retained because the supplied project uses both spellings.
+// Keep both spellings available to callers.
 int findRoute(const char *startCity, const char *endCity, RouteType &route) {
     return FindRoute(startCity, endCity, route);
 }

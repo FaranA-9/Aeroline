@@ -230,7 +230,7 @@ void ReadFlightData()
     flightCount = 0;
 
     // TIMETABLE: AddFlight(number, origin, HHMM departure, destination, HHMM arrival).
-    // Edit these rows to change the course dataset; keep unique flight numbers.
+    // Edit these rows to change the timetable; keep unique flight numbers.
     AddFlight(333, "Lahore",     900,  "Quetta",     1045);
     AddFlight(111, "Lahore",     700,  "Karachi",     830);
     AddFlight(222, "Lahore",     800,  "Peshawar",    845);

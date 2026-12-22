@@ -1,5 +1,4 @@
-// Task 08 — Print a passenger reservation schedule (5 marks).
-// Corresponds to the same task number in the EE222 project brief and console menu.
+// Print a passenger reservation schedule.
 #include "airline_database.h"
 #include <iostream>
 #include "console_input.h"
